@@ -1,3 +1,12 @@
+---
+title: GeoSetu
+emoji: 🌍
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+---
+
 # AI-Assisted Disaster Risk & Relocation Platform (SIH Prototype)
 
 A functional decision-support prototype demonstrating: **Flood scenario → Risk zones →
@@ -33,7 +42,7 @@ npm install
 npm run dev
 ```
 
-Server starts at `http://localhost:4000`. Check `http://localhost:4000/api/health`.
+Server starts at `http://localhost:10000`. Check `http://localhost:10000/api/health`.
 
 ### Frontend
 
@@ -43,19 +52,32 @@ npm install
 npm run dev
 ```
 
-Frontend starts at `http://localhost:5173` and proxies `/api/*` to the backend.
+Frontend starts at `http://localhost:5173` and proxies `/api/*` to the backend on port 10000.
 
 Open `http://localhost:5173` in your browser.
+
+### Deploy as one Render Web Service
+
+Use the repository root as the Render Root Directory. The service uses the following commands:
+
+```bash
+npm ci --prefix client && npm run build --prefix client && npm ci --prefix server
+npm start --prefix server
+```
+
+Express serves the generated `client/dist` files and handles the `/api/*` routes from
+the same Render URL. Render supplies `PORT`; the server binds to `0.0.0.0` and uses
+port `10000` only as a local fallback.
 
 ### Optional: enable the AI Copilot
 
 The Copilot works out of the box with a data-only fallback (no external calls) if no
-API key is set. To enable real LLM-generated explanations, add your Anthropic API key
-to `server/.env`:
+API key is set. To enable real LLM-generated explanations locally, add your Anthropic API key
+to `server/.env`. In Render, add it as a secret environment variable instead:
 
 ```
-ANTHROPIC_API_KEY=sk-ant-...
-ANTHROPIC_MODEL=claude-sonnet-4-6
+ANTHROPIC_API_KEY=<set-in-Render-environment>
+ANTHROPIC_MODEL=<optional-model-name>
 ```
 
 ### Optional: run against real MongoDB

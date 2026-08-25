@@ -1,6 +1,8 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { initDataStore, getMode } from "./services/dataStore.js";
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
@@ -13,6 +15,8 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 import copilotRoutes from "./routes/copilotRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const app = express();
 
 app.use(cors());
@@ -30,15 +34,23 @@ app.use("/api", dashboardRoutes);
 app.use("/api", copilotRoutes);
 app.use("/api", authRoutes);
 
+const clientDistPath = path.join(__dirname, "../../client/dist");
+app.use(express.static(clientDistPath));
+
+app.get("*", (req, res, next) => {
+  if (req.path === "/api" || req.path.startsWith("/api/")) return next();
+  res.sendFile(path.join(clientDistPath, "index.html"));
+});
+
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 10000;
 
 initDataStore()
   .then(() => {
-    app.listen(PORT, () => {
-      console.log(`[server] Disaster Relocation API listening on http://localhost:${PORT}`);
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`[server] Disaster Relocation API listening on port ${PORT}`);
       console.log(`[server] Data mode: ${getMode()}`);
     });
   })
