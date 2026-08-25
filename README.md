@@ -61,7 +61,7 @@ Open `http://localhost:5173` in your browser.
 Use the repository root as the Render Root Directory. The service uses the following commands:
 
 ```bash
-npm ci --prefix client && npm run build --prefix client && npm ci --prefix server
+npm ci --include=dev --prefix client && npm run build --prefix client && npm ci --prefix server
 npm start --prefix server
 ```
 
